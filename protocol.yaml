@@ -173,6 +173,16 @@ messages:
       # Straight-up depower/test pose (Z key).
       zenith: { type: UINT_8, default: 0 }
 
+  operator:
+    id: 0x09
+    direction: to_rover
+    signals:
+      # Global operator keys, independent of the selected module mode.
+      # Press state: 0 = not pressed, 1 = just pressed, 2 = held,
+      # 3 = just released.  The rover clears a latched heartbeat E-STOP
+      # only on "enter", never on heartbeat recovery alone.
+      enter: { type: UINT_8, default: 0 }
+
   life_detection:
     id: 0xF0
     direction: from_rover

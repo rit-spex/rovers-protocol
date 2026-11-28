@@ -232,6 +232,7 @@ class CONSTANTS:
         SPACEMOUSE_ID=_MESSAGE_IDS["spacemouse"],
         KEYBOARD_ID=_MESSAGE_IDS["keyboard"],
         ARM_STATE_ID=_MESSAGE_IDS["arm_state"],
+        OPERATOR_ID=_MESSAGE_IDS["operator"],
         QUIT_ID=_MESSAGE_IDS["quit"],
         HEARTBEAT_ID=_MESSAGE_IDS["heartbeat"],
         AUTO_STATE_ID=_MESSAGE_IDS["auto_state"],

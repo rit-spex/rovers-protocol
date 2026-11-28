@@ -3,6 +3,21 @@ from typing import Any
 from rover_protocol import CONSTANTS, MessageEncoder
 
 
+def test_operator_enter_roundtrip():
+    encoder = MessageEncoder()
+
+    encoded = encoder.encode_data(
+        {"enter": 1},
+        CONSTANTS.COMPACT_MESSAGES.OPERATOR_ID,
+    )
+    decoded, message_id = encoder.decode_data(encoded)
+
+    assert message_id == CONSTANTS.COMPACT_MESSAGES.OPERATOR_ID
+    assert encoder.get_message_name(message_id) == "operator"
+    assert encoder.get_message_direction(message_id) == "to_rover"
+    assert decoded["enter"] == 1
+
+
 def test_auto_state_roundtrip_and_clamp_behavior():
     encoder = MessageEncoder()
 
