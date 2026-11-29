@@ -45,7 +45,7 @@ def test_arm_status_roundtrip():
     assert message_id == CONSTANTS.COMPACT_MESSAGES.ARM_STATUS_ID
     assert encoder.is_from_rover(message_id)
     assert encoder.get_message_name(message_id) == "arm_status"
-    assert decoded == payload
+    assert decoded == {**payload, "arm_error_message": ""}
 
 
 def test_octant_failure_is_classified_with_its_number():

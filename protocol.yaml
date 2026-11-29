@@ -28,6 +28,11 @@ data_types:
   FLOAT_32:
     num_bits: 32
     id: 0x09
+  # UTF-8 byte string with a two-byte big-endian length.  STRING signals
+  # must be last in their message.
+  STRING:
+    num_bits: 0
+    id: 0x0A
 
 messages:
   heartbeat:
@@ -325,6 +330,9 @@ messages:
       locked_joints: { type: UINT_8, default: 0 }
       homing_joints: { type: UINT_8, default: 0 }
       arm_flags: { type: UINT_16, default: 0 }
+      # Original human-readable rejection; basestation should prefer this
+      # over the generic text associated with arm_error_code.
+      arm_error_message: { type: STRING, default: "" }
 
   arm_pose:
     id: 0xF7

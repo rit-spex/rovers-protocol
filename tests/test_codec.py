@@ -76,6 +76,30 @@ def test_xbox_alias_and_numeric_button_key_encode_same_bytes():
     assert bytes(encoded_numeric) == bytes(encoded_alias)
 
 
+def test_trailing_string_roundtrip_after_numeric_signals():
+    encoder = MessageEncoder()
+    payload = {
+        "arm_error_code": 23,
+        "arm_error_arg": 0,
+        "arm_error_seq": 4,
+        "arm_operation_mode": 2,
+        "locked_joints": 3,
+        "homing_joints": 0,
+        "arm_flags": 1,
+        "arm_error_message": "Homing blocked: joint 1 is locked — retry",
+    }
+
+    encoded = encoder.encode_data(
+        payload, CONSTANTS.COMPACT_MESSAGES.ARM_STATUS_ID
+    )
+    decoded, message_id = encoder.decode_data(encoded)
+
+    assert message_id == CONSTANTS.COMPACT_MESSAGES.ARM_STATUS_ID
+    assert decoded["arm_error_message"] == payload["arm_error_message"]
+    assert decoded["arm_flags"] == payload["arm_flags"]
+    assert decoded["arm_error_seq"] == payload["arm_error_seq"]
+
+
 def test_can_and_open_can_definitions_loaded_from_protocol_yaml():
     assert CONSTANTS.CAN_MESSAGES.ESTOP_ID == 0
     assert CONSTANTS.CAN_MESSAGES.DRIVE_POWER_ID == 13

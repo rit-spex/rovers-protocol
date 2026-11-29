@@ -68,6 +68,7 @@ class MessageEncoder:
             "UINT_32": CONSTANTS.COMPACT_MESSAGES.UINT_32,
             "INT_32": CONSTANTS.COMPACT_MESSAGES.INT_32,
             "FLOAT_32": CONSTANTS.COMPACT_MESSAGES.FLOAT_32,
+            "STRING": CONSTANTS.COMPACT_MESSAGES.STRING,
         }
 
         for message_name, message_def in proto_messages.items():
@@ -158,6 +159,18 @@ class MessageEncoder:
         bits_left = 8
 
         for key, signal in self._messages[message_id]["values"].items():
+            if signal.type == CONSTANTS.COMPACT_MESSAGES.STRING:
+                # A trailing string starts on a byte boundary.
+                string_length = int.from_bytes(
+                    data[byte_idx : byte_idx + 2], byteorder="big"
+                )
+                byte_idx += 2
+                string_end = byte_idx + string_length
+                decoded[key] = data[byte_idx:string_end].decode("utf-8")
+                byte_idx = string_end
+                bits_left = 8
+                continue
+
             bits_needed = signal.type.num_bits
             value = 0
 
@@ -225,6 +238,21 @@ class MessageEncoder:
 
         for key, signal in self._messages[message_id]["values"].items():
             raw = self._get_value_for_key(message_id, key, data, signal)
+            if signal.type == CONSTANTS.COMPACT_MESSAGES.STRING:
+                # A trailing string is byte-aligned and length-prefixed.
+                if bits_left < 8:
+                    result.append(current_byte)
+                    current_byte = 0
+                    bits_left = 8
+                encoded_string = ("" if raw is None else str(raw)).encode(
+                    "utf-8"
+                )
+                if len(encoded_string) > 0xFFFF:
+                    raise ValueError("STRING signal exceeds 65535 UTF-8 bytes")
+                result.extend(len(encoded_string).to_bytes(2, byteorder="big"))
+                result.extend(encoded_string)
+                continue
+
             int_val = self._native_to_int(signal, raw)
             bits_needed = signal.type.num_bits
 

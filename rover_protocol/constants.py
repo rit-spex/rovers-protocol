@@ -254,6 +254,7 @@ class CONSTANTS:
         INT_32=_DATA_TYPES["INT_32"],
         UINT_32=_DATA_TYPES["UINT_32"],
         FLOAT_32=_DATA_TYPES["FLOAT_32"],
+        STRING=_DATA_TYPES["STRING"],
         MESSAGE_ID_BY_NAME=_upper_keys(_MESSAGE_IDS),
     )
 
